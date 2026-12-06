@@ -7,7 +7,7 @@ __pycache__/
 kaggle/.dataset/
 kaggle/output/
 # test-set predictions stay private (rules forbid sharing predictions)
-results/submission.csv
+results/submission*.csv
 results/raw/*__test*.jsonl
 cluster/runs/
 

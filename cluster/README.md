@@ -42,7 +42,8 @@ The smoke test passes if its log ends with `All required checks passed.`
 | login node | `make -C cluster teacher` | Qwen3-4B solutions for the training pool (fine-tuning data) |
 | login node | `make -C cluster baseline` | prompting baseline in bfloat16 on the 306 validation problems |
 | login node | `make -C cluster train` | LoRA fine-tuning (option A) + validation of the adapter |
-| login node | `make -C cluster test ADAPTER=<dir>` | the fine-tuned model on `test.csv` |
+| login node | `make -C cluster sweep` | LoRA rank / epochs sweep, each config scored on validation |
+| login node | `make -C cluster test TRAIN_JOB=<id> [NAME=<config>]` | a fine-tuned model from that job on `test.csv` |
 | login node | `make -C cluster submit PURPOSE="..." CMD="..."` | any command as a GPU job |
 | login node | `make -C cluster watch JOB=<id>` | waits in the queue, then follows the log |
 | login node | `make -C cluster jobs` / `usage` | your jobs / node-hours so far |

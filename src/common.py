@@ -27,7 +27,12 @@ RESULTS = Path(os.environ.get("HW4_RESULTS", ROOT / "results"))
 MODELS = {
     "gemma": "google/gemma-3-4b-it",
     "mamay": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+    # Teacher candidates only (training data, validation measurement); never used on test.csv.
+    "gemma12": "google/gemma-3-12b-it",
+    "mamay12": "INSAIT-Institute/MamayLM-Gemma-3-12B-IT-v2.0",
+    "mamay27": "INSAIT-Institute/MamayLM-Gemma-3-27B-IT-v2.0",
 }
+SUBMISSION_MODELS = {"gemma", "mamay"}  # the only models allowed to answer test problems
 
 # --------------------------------------------------------------------------- data
 

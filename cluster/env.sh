@@ -15,6 +15,12 @@ export HW4_MODELS=$HW4_ROOT/models
 export HW4_DATA=$HW4_ROOT/data
 # Gemma 3 4B-it from Kaggle Models (gated on Hugging Face); download.sh links it here.
 export GEMMA_DIR=$HW4_MODELS/gemma-3-4b-it
+# Larger Gemma 3 models in the team's shared, read-only folder (fairforget project). Candidate
+# teachers for option B (KL on token distributions): only models with Gemma 3's tokenizer qualify.
+SHARED_MODELS=/e/project1/$PROJECT_ACCOUNT/fairforget/models
+export GEMMA12_DIR=$SHARED_MODELS/gemma-3-12b-it/96b6f1eccf38110c56df3a15bffe176da04bfd80
+export MAMAY12_DIR=$SHARED_MODELS/MamayLM-Gemma-3-12B-IT-v2.0/3cb02013b6b37cfe10f4b3da0fcddc1acef7f244
+export MAMAY27_DIR=$SHARED_MODELS/MamayLM-Gemma-3-27B-IT-v2.0/ad1bdfed9646939358adfcba9c88bb4031b50ed7
 ENV_DIR=$HW4_ROOT/venv
 
 # Without GCCcore the PyTorch module is hidden and there is no `python`. torch comes from this module

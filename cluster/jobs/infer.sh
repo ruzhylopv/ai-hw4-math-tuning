@@ -14,10 +14,15 @@ ADAPTER=${4:-}
 TAG=${5:-}
 LIMIT=${6:-0}
 GPUS=4
-BATCH_SIZE=64  # a GH200 has 96 GB; one bfloat16 copy of the model takes about 9 GB
+BATCH_SIZE=${BATCH_SIZE:-64}  # a GH200 has 96 GB; a bfloat16 4B model takes about 9 GB
 
-model_path=""
-[[ $MODEL == gemma ]] && model_path=$GEMMA_DIR
+case $MODEL in
+    gemma) model_path=$GEMMA_DIR ;;
+    gemma12) model_path=$GEMMA12_DIR ;;
+    mamay12) model_path=$MAMAY12_DIR ;;
+    mamay27) model_path=$MAMAY27_DIR ;;
+    *) model_path="" ;;  # mamay: Hugging Face cache
+esac
 
 pids=()
 for gpu in $(seq 0 $((GPUS - 1))); do

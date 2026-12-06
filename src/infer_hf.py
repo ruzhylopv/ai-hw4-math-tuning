@@ -28,6 +28,7 @@ from common import (
     MODELS,
     RESULTS,
     STRATEGIES,
+    SUBMISSION_MODELS,
     build_prompt,
     get_split,
     load_test,
@@ -103,6 +104,8 @@ def parse_args() -> RunConfig:
 
 
 def select_rows(config: RunConfig) -> pd.DataFrame:
+    if config.split == "test" and config.model not in SUBMISSION_MODELS:
+        raise SystemExit(f"{config.model} is a teacher: competition rules forbid it from answering test problems")
     _, validation = get_split()
     rows = validation if config.split == "val" else load_test()
     if config.limit:

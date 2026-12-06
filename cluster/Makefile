@@ -1,5 +1,5 @@
 # HW4 on JUPITER (4x GH200 per node). Run from the repo root as `make -C cluster <target>`.
-.PHONY: env data smoke teacher baseline train test submit watch jobs usage pull
+.PHONY: env data smoke teacher baseline train sweep test submit watch jobs usage pull
 
 ACCOUNT := e-dev-2026d09-075
 
@@ -29,11 +29,18 @@ baseline:
 train:
 	JOB_TIME=$(or $(JOB_TIME),02:00:00) JOB_NAME=train bash submit.sh "train: LoRA option A + val" bash jobs/train.sh
 
-# The fine-tuned model on test.csv: make -C cluster test ADAPTER=$$HW4_RUNS/<job>/results/lora/option-a/best
+# LoRA sweep: rank 16 x 3 epochs, rank 64 x 2 and x 3 epochs, each scored on validation (~45 min).
+sweep:
+	JOB_TIME=02:00:00 JOB_NAME=sweep bash submit.sh "sweep: LoRA rank and epochs" bash jobs/sweep.sh
+
+# The fine-tuned model on test.csv: make -C cluster test TRAIN_JOB=<job id> [NAME=<config, default option-a>]
+# The adapter path is built from the job id and checked before anything is submitted.
 test:
-	@test -n "$(ADAPTER)" || { echo 'usage: make -C cluster test ADAPTER=<adapter dir>'; exit 1; }
-	JOB_TIME=00:45:00 JOB_NAME=test bash submit.sh "test: gemma pot + $(ADAPTER)" \
-		bash jobs/infer.sh gemma pot test "$(ADAPTER)" lora-option-a
+	@test -n "$(TRAIN_JOB)" || { echo 'usage: make -C cluster test TRAIN_JOB=<train job id>'; exit 1; }
+	@bash -c 'source env.sh && adapter=$$HW4_RUNS/$(TRAIN_JOB)/results/lora/$(or $(NAME),option-a)/best && \
+		{ test -f $$adapter/adapter_config.json || { echo "no adapter at $$adapter"; exit 1; }; } && \
+		JOB_TIME=00:45:00 JOB_NAME=test bash submit.sh "test: gemma pot + LoRA $(or $(NAME),option-a) from job $(TRAIN_JOB)" \
+			bash jobs/infer.sh gemma pot test $$adapter lora-$(or $(NAME),option-a)'
 
 # Any command as a GPU job (runs from cluster/), e.g.
 #   make -C cluster submit PURPOSE="..." CMD="bash jobs/infer.sh mamay pot val" [JOB_TIME=02:00:00]

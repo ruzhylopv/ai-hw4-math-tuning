@@ -247,6 +247,8 @@ def parse_args() -> TrainConfig:
     parser.add_argument("--accumulate-batches", type=int, default=1)
     parser.add_argument("--gradient-checkpointing", action="store_true", help="trade speed for memory (needed on a T4)")
     parser.add_argument("--epochs", type=int, default=2)
+    parser.add_argument("--lora-rank", type=int, default=16)
+    parser.add_argument("--lora-alpha", type=int, default=0, help="default: 2 x rank, the usual scaling")
     parser.add_argument("--max-steps", type=int, default=-1, help="stop early; used by the precision probe")
     parser.add_argument("--devices", type=int, default=4)
     args = parser.parse_args()
@@ -261,6 +263,8 @@ def parse_args() -> TrainConfig:
         accumulate_batches=args.accumulate_batches,
         gradient_checkpointing=args.gradient_checkpointing,
         epochs=args.epochs,
+        lora_rank=args.lora_rank,
+        lora_alpha=args.lora_alpha or 2 * args.lora_rank,
         max_steps=args.max_steps,
         devices=args.devices,
     )
