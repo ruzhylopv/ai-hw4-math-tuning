@@ -251,6 +251,35 @@ def fewshot_block(rows: pd.DataFrame) -> str:
     return "\n\n".join(lines)
 
 
+POT_RULES = (
+    f"{INTRO} Розв'язуй за допомогою Python: коротко опиши план, а потім напиши "
+    "один блок коду ```python```, який обчислює відповідь і записує її у змінну "
+    "`answer`. Усі обчислення виконуй у коді, а не в голові. Для звичайних і "
+    "десяткових дробів використовуй Fraction (наприклад, Fraction('2.5'), "
+    "Fraction(3, 4)), а не float. Для округлення не використовуй round() — "
+    "округлюй за шкільним правилом. Не використовуй input() і не імпортуй нічого, "
+    "крім math і fractions."
+)
+POT_CLOSING = "Після коду напиши «Відповідь: <число>»."
+# Teacher only (strategy "pot_hints"). Added after the validation error analysis: models
+# looked for gcd in fractions (removed in Python 3.9), divmod in math, and passed floats to
+# Fraction(a, b). The hint helped the teacher (verified samples 92.8% -> 94.4%) but hurt
+# Gemma (90.2% -> 87.6%: it then used math.gcd where it did not belong), so the student
+# prompt never carries it.
+TEACHER_CODE_HINTS = (
+    "НСД і НСК — це math.gcd і math.lcm; ділення з остачею — вбудована divmod(a, b) "
+    "або // і %. Fraction(a, b) приймає лише цілі числа, десяткові пиши як "
+    "Fraction('2.54')."
+)
+
+
+def pot_instructions(with_hints: bool) -> str:
+    """The Python-code instructions; the hint sentence is for the teacher only."""
+    if with_hints:
+        return f"{POT_RULES} {TEACHER_CODE_HINTS} {POT_CLOSING}"
+    return f"{POT_RULES} {POT_CLOSING}"
+
+
 def build_prompt(strategy: str, row, shots: pd.DataFrame | None = None) -> str:
     task = f"Тема: {row.skill_title}\nЗадача: {row.statement}"
     if strategy == "direct":
@@ -270,21 +299,8 @@ def build_prompt(strategy: str, row, shots: pd.DataFrame | None = None) -> str:
         else:
             parts.append(task)
         return "\n\n".join(parts)
-    if strategy in ("pot", "pot_fewshot"):
-        parts = [
-            f"{INTRO} Розв'язуй за допомогою Python: коротко опиши план, а потім напиши "
-            "один блок коду ```python```, який обчислює відповідь і записує її у змінну "
-            "`answer`. Усі обчислення виконуй у коді, а не в голові. Для звичайних і "
-            "десяткових дробів використовуй Fraction (наприклад, Fraction('2.5'), "
-            "Fraction(3, 4)), а не float. Для округлення не використовуй round() — "
-            "округлюй за шкільним правилом. Не використовуй input() і не імпортуй нічого, "
-            "крім math і fractions. "
-            # Added after validation error analysis: models looked for gcd in fractions
-            # (removed in Python 3.9), divmod in math, and passed floats to Fraction(a, b).
-            "НСД і НСК — це math.gcd і math.lcm; ділення з остачею — вбудована divmod(a, b) "
-            "або // і %. Fraction(a, b) приймає лише цілі числа, десяткові пиши як "
-            "Fraction('2.54'). Після коду напиши «Відповідь: <число>»."
-        ]
+    if strategy in ("pot", "pot_fewshot", "pot_hints"):
+        parts = [pot_instructions(with_hints=strategy == "pot_hints")]
         if strategy == "pot_fewshot":
             parts.append(fewshot_block(shots))
             parts.append(f"{FEWSHOT_TASK_LEAD}\n{task}")
@@ -297,7 +313,7 @@ def build_prompt(strategy: str, row, shots: pd.DataFrame | None = None) -> str:
 STRATEGIES = ["direct", "cot", "cot_fewshot", "pot", "pot_fewshot"]
 # Grade-5 solutions fit well within 512 tokens; longer outputs are usually loops,
 # and one runaway answer holds up its whole batch.
-MAX_TOKENS = {"direct": 48, "cot": 512, "cot_fewshot": 512, "pot": 512, "pot_fewshot": 512}
+MAX_TOKENS = {"direct": 48, "cot": 512, "cot_fewshot": 512, "pot": 512, "pot_fewshot": 512, "pot_hints": 512}
 
 
 def pick_shots(pool: pd.DataFrame, row, k: int = 3) -> pd.DataFrame:

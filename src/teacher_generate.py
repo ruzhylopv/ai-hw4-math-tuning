@@ -28,7 +28,9 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from common import RESULTS, build_prompt, get_split, predict
 
 TEACHER_ID = "Qwen/Qwen3-4B"
-STRATEGY = "pot"  # the student's best prompt; the teacher writes in the same format
+# The student's Python-code prompt plus a hint sentence (see TEACHER_CODE_HINTS in common.py).
+# The solutions keep the student's format; the student is trained on its own prompt, without the hint.
+STRATEGY = "pot_hints"
 DTYPES = {"float16": torch.float16, "bfloat16": torch.bfloat16}
 
 
