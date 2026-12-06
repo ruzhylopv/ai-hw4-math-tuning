@@ -278,7 +278,12 @@ def build_prompt(strategy: str, row, shots: pd.DataFrame | None = None) -> str:
             "десяткових дробів використовуй Fraction (наприклад, Fraction('2.5'), "
             "Fraction(3, 4)), а не float. Для округлення не використовуй round() — "
             "округлюй за шкільним правилом. Не використовуй input() і не імпортуй нічого, "
-            "крім math і fractions. Після коду напиши «Відповідь: <число>»."
+            "крім math і fractions. "
+            # Added after validation error analysis: models looked for gcd in fractions
+            # (removed in Python 3.9), divmod in math, and passed floats to Fraction(a, b).
+            "НСД і НСК — це math.gcd і math.lcm; ділення з остачею — вбудована divmod(a, b) "
+            "або // і %. Fraction(a, b) приймає лише цілі числа, десяткові пиши як "
+            "Fraction('2.54'). Після коду напиши «Відповідь: <число>»."
         ]
         if strategy == "pot_fewshot":
             parts.append(fewshot_block(shots))
