@@ -35,7 +35,7 @@ from common import (
     predict,
 )
 
-DTYPES = {"float16": torch.float16, "float32": torch.float32}
+DTYPES = {"float16": torch.float16, "bfloat16": torch.bfloat16, "float32": torch.float32}
 # Weight budget per GPU when a model is split over GPUs. Without a cap, the first
 # GPU is filled with layers and has no room left for the KV cache during generation.
 WEIGHT_BUDGET_PER_GPU = "9GiB"
@@ -54,6 +54,7 @@ class RunConfig:
     tag: str
     shard_index: int
     shard_count: int
+    adapter: str
 
     @property
     def file_suffix(self) -> str:
@@ -81,6 +82,7 @@ def parse_args() -> RunConfig:
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--limit", type=int, default=0, help="first N rows only")
     parser.add_argument("--tag", default="")
+    parser.add_argument("--adapter", default="", help="LoRA adapter directory to merge into the base model")
     parser.add_argument("--shard", default="0/1", help="i/n: run the i-th of n equal parts of the rows")
     args = parser.parse_args()
     shard_index, shard_count = (int(part) for part in args.shard.split("/"))
@@ -94,6 +96,7 @@ def parse_args() -> RunConfig:
         batch_size=args.batch_size,
         limit=args.limit,
         tag=args.tag,
+        adapter=args.adapter,
         shard_index=shard_index,
         shard_count=shard_count,
     )
@@ -124,8 +127,18 @@ def load_model(config: RunConfig):
         attn_implementation="sdpa",
         **device_placement(config),
     )
+    if config.adapter:
+        model = merge_adapter(model, config.adapter)
     model.eval()
     return model, tokenizer
+
+
+def merge_adapter(model, adapter_dir: str):
+    """Fold the LoRA weights into the base model so generation runs at full speed."""
+    from peft import PeftModel
+
+    print(f"merging adapter {adapter_dir}", flush=True)
+    return PeftModel.from_pretrained(model, adapter_dir).merge_and_unload()
 
 
 def build_chat_texts(tokenizer, strategy: str, rows: pd.DataFrame) -> list[str]:

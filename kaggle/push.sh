@@ -7,6 +7,11 @@ KAGGLE=${KAGGLE:-.venv/bin/kaggle}
 DS=kaggle/.dataset
 rm -rf "$DS" && mkdir -p "$DS"
 cp src/*.py data/val_ids.txt "$DS"/
+# fine-tuning data, once built locally by src/build_sft_dataset.py
+if [ -f results/sft/train.jsonl ]; then
+  cp results/sft/train.jsonl "$DS"/sft_train.jsonl
+  cp results/sft/holdout.jsonl "$DS"/sft_holdout.jsonl
+fi
 cat > "$DS/dataset-metadata.json" <<JSON
 {"title": "hw4-math-src", "id": "ruzhylopv/hw4-math-src", "licenses": [{"name": "CC0-1.0"}]}
 JSON
