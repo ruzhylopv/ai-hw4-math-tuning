@@ -1,0 +1,11 @@
+.venv/
+models/
+logs/
+data/*.csv
+__pycache__/
+.DS_Store
+kaggle/.dataset/
+kaggle/output/
+# test-set predictions stay private (rules forbid sharing predictions)
+results/submission.csv
+results/raw/*__test*.jsonl

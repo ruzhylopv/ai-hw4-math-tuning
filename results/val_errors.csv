@@ -1,0 +1,11 @@
+run,close (rounding/precision),"code failed, stated answer wrong",correct,other wrong value,typical error
+gemma / direct,24,0,172,100,10
+mamay / direct,12,0,111,174,9
+gemma / cot,9,0,214,70,13
+mamay / cot,12,0,237,51,6
+gemma / cot_fewshot,6,0,228,60,12
+mamay / cot_fewshot,10,0,248,43,5
+gemma / pot,2,2,275,26,1
+mamay / pot,6,40,215,36,9
+gemma / pot_fewshot,5,1,276,21,3
+mamay / pot_fewshot,0,40,225,35,6

@@ -1,0 +1,57 @@
+{
+  "engine": "transformers, float32, split over 2x T4",
+  "gemma_source": "/kaggle/input/models/google/gemma-3/transformers/gemma-3-4b-it/1",
+  "mamay_source": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+  "scores": [
+    {
+      "accuracy": 0.8594771241830066,
+      "model": "gemma",
+      "strategy": "pot"
+    },
+    {
+      "accuracy": 0.7745098039215687,
+      "model": "mamay",
+      "strategy": "cot"
+    },
+    {
+      "accuracy": 0.7679738562091504,
+      "model": "mamay",
+      "strategy": "cot_fewshot"
+    },
+    {
+      "accuracy": 0.7647058823529411,
+      "model": "gemma",
+      "strategy": "pot_fewshot"
+    },
+    {
+      "accuracy": 0.6993464052287581,
+      "model": "gemma",
+      "strategy": "cot"
+    },
+    {
+      "accuracy": 0.6633986928104575,
+      "model": "mamay",
+      "strategy": "pot"
+    },
+    {
+      "accuracy": 0.6176470588235294,
+      "model": "mamay",
+      "strategy": "pot_fewshot"
+    },
+    {
+      "accuracy": 0.5620915032679739,
+      "model": "gemma",
+      "strategy": "direct"
+    },
+    {
+      "accuracy": 0.49019607843137253,
+      "model": "gemma",
+      "strategy": "cot_fewshot"
+    },
+    {
+      "accuracy": 0.3627450980392157,
+      "model": "mamay",
+      "strategy": "direct"
+    }
+  ]
+}
